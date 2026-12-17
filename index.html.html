@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AUX PARADIS | 尋找你的命定香氛</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================
+       設計變數與基礎重置 (Design Tokens & Reset)
+       ========================================= */
+    :root {
+      --bg-paper: #f8f5ef;
+      --bg-card: rgba(255, 253, 249, 0.88);
+      --text-main: #2d2621;
+      --text-muted: #6e6359;
+      --amber-dark: #431d11;
+      --amber-mid: #6b341e;
+      --accent-color: #c89646;
+      --border-soft: rgba(67, 29, 17, 0.12);
+      --shadow-soft: 0 20px 50px rgba(67, 29, 17, 0.08);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-pill: 999px;
+      --transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: "Noto Serif TC", "Georgia", serif;
+      background-color: var(--bg-paper);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      position: relative;
+      transition: background-color 0.8s ease;
+    }
+
+    /* 背景香氛分子粒子畫布 */
+    #scent-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* =========================================
+       主容器與畫面切換 (Container & Screens)
+       ========================================= */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 560px;
+      padding: 20px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 36px 28px;
+      box-shadow: var(--shadow-soft);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      transition: var(--transition);
+    }
+
+    .screen {
+      display: none;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .screen.active {
+      display: block;
+      animation: fadeSlideIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* 品牌標誌 */
+    .brand-mark {
+      font-family: "Playfair Display", serif;
+      font-size: 0.9rem;
+      letter-spacing: 0.28em;
+      color: var(--amber-dark);
+      text-transform: uppercase;
+      margin-bottom: 18px;
+      opacity: 0.85;
+    }
+
+    /* =========================================
+       首頁 (Intro Screen)
+       ========================================= */
+    .bottle-hero {
+      width: 120px;
+      height: 190px;
+      margin: 6px auto 22px;
+      filter: drop-shadow(0 16px 20px rgba(67, 29, 17, 0.16));
+      animation: floatBottle 4.5s ease-in-out infinite;
+    }
+
+    @keyframes floatBottle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .title-main {
+      font-size: 1.75rem;
+      font-weight: 600;
+      color: var(--amber-dark);
+      line-height: 1.4;
+      margin-bottom: 12px;
+      letter-spacing: 0.04em;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      line-height: 1.75;
+      margin-bottom: 30px;
+      padding: 0 8px;
+    }
+
+    /* 按鈕樣式 */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--amber-mid), var(--amber-dark));
+      color: #fffdf9;
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 15px 38px;
+      font-family: inherit;
+      font-size: 1rem;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(67, 29, 17, 0.22);
+      transition: var(--transition);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(67, 29, 17, 0.28);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      color: var(--amber-dark);
+      border: 1px solid rgba(67, 29, 17, 0.25);
+      border-radius: var(--radius-pill);
+      padding: 12px 24px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(67, 29, 17, 0.05);
+      border-color: var(--amber-dark);
+    }
+
+    /* =========================================
+       問答畫面 (Quiz Screen)
+       ========================================= */
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      gap: 12px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 4px;
+      background: rgba(67, 29, 17, 0.1);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 25%;
+      background: linear-gradient(90deg, var(--accent-color), var(--amber-dark));
+      border-radius: var(--radius-pill);
+      transition: width 0.5s ease;
+    }
+
+    .progress-label {
+      font-family: "Playfair Display", serif;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+    }
+
+    .question-text {
+      font-size: 1.32rem;
+      font-weight: 500;
+      color: var(--amber-dark);
+      margin-bottom: 8px;
+      line-height: 1.5;
+    }
+
+    .question-hint {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .option-card {
+      background: #ffffff;
+      border: 1px solid rgba(67, 29, 17, 0.12);
+      border-radius: var(--radius-md);
+      padding: 20px 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      transition: var(--transition);
+      text-align: center;
+      font-family: inherit;
+      color: var(--text-main);
+    }
+
+    .option-card:hover {
+      border-color: var(--accent-color);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 20px rgba(67, 29, 17, 0.08);
+    }
+
+    .option-card.selected {
+      background: #fdf8f0;
+      border-color: var(--amber-dark);
+      box-shadow: 0 0 0 2px rgba(67, 29, 17, 0.12);
+    }
+
+    .option-emoji {
+      font-size: 1.9rem;
+      line-height: 1;
+      transition: transform 0.3s ease;
+    }
+
+    .option-card:hover .option-emoji {
+      transform: scale(1.12);
+    }
+
+    .option-title {
+      font-size: 0.96rem;
+      font-weight: 500;
+      color: var(--amber-dark);
+    }
+
+    .option-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* =========================================
+       調香過場畫面 (Mixing Screen)
+       ========================================= */
+    .mixing-box {
+      padding: 40px 10px;
+    }
+
+    .droplet-stage {
+      position: relative;
+      width: 90px;
+      height: 90px;
+      margin: 0 auto 24px;
+      border-radius: 50%;
+      border: 1px dashed rgba(67, 29, 17, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: pulseRing 1.6s ease-in-out infinite;
+    }
+
+    .droplet-core {
+      width: 34px;
+      height: 34px;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      background: linear-gradient(135deg, var(--accent-color), var(--amber-dark));
+      animation: dropBreath 1.6s ease-in-out infinite;
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(1); opacity: 0.7; }
+      50% { transform: scale(1.12); opacity: 1; }
+    }
+
+    @keyframes dropBreath {
+      0%, 100% { transform: rotate(-45deg) scale(0.95); }
+      50% { transform: rotate(-45deg) scale(1.12); }
+    }
+
+    .mixing-title {
+      font-size: 1.15rem;
+      color: var(--amber-dark);
+      margin-bottom: 8px;
+    }
+
+    .mixing-sub {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* =========================================
+       結果畫面 (Result Screen)
+       ========================================= */
+    .result-badge {
+      display: inline-block;
+      font-family: "Playfair Display", serif;
+      font-size: 0.82rem;
+      letter-spacing: 0.16em;
+      color: var(--amber-dark);
+      background: rgba(200, 150, 70, 0.16);
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 14px;
+    }
+
+    .result-bottle-wrap {
+      margin: 6px auto 18px;
+      width: 112px;
+      height: 176px;
+      filter: drop-shadow(0 14px 22px rgba(67, 29, 17, 0.18));
+    }
+
+    .result-name-en {
+      font-family: "Playfair Display", serif;
+      font-size: 1.65rem;
+      font-weight: 600;
+      color: var(--amber-dark);
+      letter-spacing: 0.04em;
+    }
+
+    .result-name-zh {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      margin-bottom: 8px;
+    }
+
+    .result-price {
+      display: inline-block;
+      font-family: "Playfair Display", "Noto Serif TC", serif;
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--amber-dark);
+      background: rgba(67, 29, 17, 0.06);
+      border: 1px solid rgba(67, 29, 17, 0.14);
+      padding: 4px 16px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 16px;
+      letter-spacing: 0.05em;
+    }
+
+    .result-quote {
+      font-size: 0.94rem;
+      color: var(--text-main);
+      line-height: 1.75;
+      margin-bottom: 20px;
+      padding: 0 6px;
+    }
+
+    .notes-box {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(67, 29, 17, 0.1);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      margin-bottom: 22px;
+      text-align: left;
+    }
+
+    .notes-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px dashed rgba(67, 29, 17, 0.1);
+      font-size: 0.88rem;
+    }
+
+    .notes-row:last-child {
+      border-bottom: none;
+    }
+
+    .notes-label {
+      font-family: "Playfair Display", "Noto Serif TC", serif;
+      color: var(--text-muted);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+
+    .notes-value {
+      color: var(--amber-dark);
+      font-weight: 500;
+    }
+
+    .result-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-interest {
+      width: 100%;
+      margin-top: 12px;
+      background: #ffffff;
+      color: var(--amber-dark);
+      border: 1.5px solid var(--accent-color);
+      border-radius: var(--radius-pill);
+      padding: 13px 24px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: 0 6px 16px rgba(200, 150, 70, 0.15);
+    }
+
+    .btn-interest:hover {
+      background: #fdf8f0;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(200, 150, 70, 0.24);
+    }
+
+    /* 聯絡表單 Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(45, 38, 33, 0.48);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 200;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+      animation: fadeSlideIn 0.3s ease forwards;
+    }
+
+    .modal-card {
+      background: #fffdf9;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+      text-align: left;
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: transparent;
+      border: none;
+      font-size: 1.2rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    .modal-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--amber-dark);
+      margin-bottom: 6px;
+    }
+
+    .modal-sub {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--amber-dark);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid rgba(67, 29, 17, 0.2);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      background: #ffffff;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.25s ease;
+    }
+
+    .form-input:focus {
+      border-color: var(--accent-color);
+    }
+
+    .form-input[readonly] {
+      background: rgba(67, 29, 17, 0.04);
+      color: var(--amber-dark);
+      font-weight: 500;
+    }
+
+    /* 四款香氛快速切換列 */
+    .scent-gallery-wrap {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px dashed rgba(67, 29, 17, 0.14);
+    }
+
+    .scent-gallery-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      margin-bottom: 10px;
+    }
+
+    .scent-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .scent-tab {
+      background: #ffffff;
+      border: 1px solid rgba(67, 29, 17, 0.16);
+      border-radius: var(--radius-pill);
+      padding: 6px 12px;
+      font-family: "Playfair Display", "Noto Serif TC", serif;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .scent-tab:hover {
+      border-color: var(--accent-color);
+      color: var(--amber-dark);
+    }
+
+    .scent-tab.active {
+      background: var(--amber-dark);
+      border-color: var(--amber-dark);
+      color: #fffdf9;
+    }
+
+    /* 自訂 Toast 訊息框 (取代 alert) */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--amber-dark);
+      color: #fffdf9;
+      padding: 12px 22px;
+      border-radius: var(--radius-pill);
+      font-size: 0.88rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.35s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 手機版微調 */
+    @media (max-width: 480px) {
+      .card {
+        padding: 28px 20px;
+      }
+      .title-main {
+        font-size: 1.5rem;
+      }
+      .options-grid {
+        gap: 10px;
+      }
+      .option-card {
+        padding: 16px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 背景飄散的香氛粒子 -->
+  <canvas id="scent-canvas"></canvas>
+
+  <main class="app-shell">
+    <div class="card">
+      <div class="brand-mark">Aux Paradis</div>
+
+      <!-- 1. 首頁畫面 -->
+      <section id="screen-intro" class="screen active">
+        <div class="bottle-hero" id="hero-bottle-slot"></div>
+        <h1 class="title-main">尋找你的命定香氣</h1>
+        <p class="subtitle">
+          閉上眼，感受此刻的空氣與光影。<br />
+          只需四個直覺選擇，為你調和出最貼近靈魂的<br />
+          AUX PARADIS 專屬香氛與 <em>Lait corps</em>。
+        </p>
+        <button class="btn-primary" id="btn-start">
+          <span>開始調香測驗</span>
+          <span>→</span>
+        </button>
+        <div style="margin-top: 14px;">
+          <button class="btn-secondary" id="btn-browse-all">直接瀏覽四款香氛</button>
+        </div>
+      </section>
+
+      <!-- 2. 互動問答畫面 -->
+      <section id="screen-quiz" class="screen">
+        <div class="progress-wrap">
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <div class="progress-label" id="progress-label">1 / 4</div>
+        </div>
+
+        <h2 class="question-text" id="question-text"></h2>
+        <p class="question-hint" id="question-hint">請憑第一直覺輕點一張卡片</p>
+
+        <div class="options-grid" id="options-grid"></div>
+      </section>
+
+      <!-- 3. 調香過場畫面 -->
+      <section id="screen-mixing" class="screen">
+        <div class="mixing-box">
+          <div class="droplet-stage">
+            <div class="droplet-core"></div>
+          </div>
+          <h3 class="mixing-title">正在為你萃取香氣...</h3>
+          <p class="mixing-sub">融合前調的微風、中調的花語與溫潤尾韻</p>
+        </div>
+      </section>
+
+      <!-- 4. 結果畫面 -->
+      <section id="screen-result" class="screen">
+        <div class="result-badge" id="result-badge">SIGNATURE SCENT</div>
+        <div class="result-bottle-wrap" id="result-bottle-slot"></div>
+        <div class="result-name-en" id="result-name-en">#07 Osmanthus</div>
+        <div class="result-name-zh" id="result-name-zh">桂花・秋日溫柔</div>
+        <div class="result-price" id="result-price">NT$ 1,380 / 200ml</div>
+        <p class="result-quote" id="result-quote"></p>
+
+        <div class="notes-box">
+          <div class="notes-row">
+            <span class="notes-label">前調 Top</span>
+            <span class="notes-value" id="note-top"></span>
+          </div>
+          <div class="notes-row">
+            <span class="notes-label">中調 Mid</span>
+            <span class="notes-value" id="note-mid"></span>
+          </div>
+          <div class="notes-row">
+            <span class="notes-label">後調 Base</span>
+            <span class="notes-value" id="note-base"></span>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button class="btn-primary" id="btn-copy">複製我的香氛結果</button>
+          <button class="btn-secondary" id="btn-restart">重新測驗</button>
+          <button class="btn-interest" id="btn-interest" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+            </svg>
+            <span>我有興趣，與我聯繫</span>
+          </button>
+        </div>
+
+        <!-- 瀏覽全部四款香氛 -->
+        <div class="scent-gallery-wrap">
+          <div class="scent-gallery-label">想看看其他香氣嗎？點擊切換瀏覽</div>
+          <div class="scent-tabs" id="scent-tabs"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast" id="toast">已複製測驗結果！</div>
+
+  <!-- 聯絡表單彈窗 (預留 Google 試算表串接) -->
+  <div class="modal-overlay" id="contact-modal">
+    <div class="modal-card">
+      <button class="modal-close" id="btn-modal-close" aria-label="關閉">✕</button>
+      <h3 class="modal-title">我有興趣，與我聯繫</h3>
+      <p class="modal-sub">留下您的聯絡方式，我們將為您保留專屬香氛體驗與優惠資訊。</p>
+      <form id="contact-form">
+        <div class="form-group">
+          <label class="form-label" for="input-scent">感興趣的香氛</label>
+          <input class="form-input" type="text" id="input-scent" readonly />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="input-name">您的稱呼</label>
+          <input class="form-input" type="text" id="input-name" placeholder="例如：王小明" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="input-contact">Email 或聯絡電話</label>
+          <input class="form-input" type="text" id="input-contact" placeholder="例如：0912-345-678 或 email" required />
+        </div>
+        <button type="submit" class="btn-primary" id="btn-submit-lead" style="width: 100%; margin-top: 6px;">
+          送出聯絡資訊
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================
+       0. Google 試算表串接設定 (Google Apps Script)
+       ========================================= */
+    // 後續老師建立好 Google Apps Script 網頁應用程式後，將網址貼在下方引號內即可自動寫入試算表：
+    const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxAwqfbuOifBXHg5xhyf2gN1efuuaAJ-AQpxOKkmcMCJTWIoSfmLvj-CDwrTOejgidseg/exec';
+
+    /* =========================================
+       1. 香氛資料庫 (AUX PARADIS 經典香調)
+       ========================================= */
+    const SCENTS = {
+      osmanthus: {
+        id: 'osmanthus',
+        number: '#07',
+        en: 'Osmanthus',
+        zh: '金木犀・秋日桂花',
+        price: 'NT$ 1,380',
+        color: '#c98a3e',
+        bgTint: '#f7f1e6',
+        bottleStops: ['#2c1209', '#5a2614', '#3c180c', '#6b3019', '#250f08'], // 深琥珀棕
+        quote: '如同微涼秋日午後，空氣裡悄然飄散的溫暖桂花香。你擁有一種不張揚卻讓人難以忘懷的溫柔魅力，像一瓶溫潤細緻的 Lait corps，靜靜包覆著身邊的人。',
+        notes: {
+          top: '微甜桂花、金橘',
+          mid: '依蘭、茉莉花瓣',
+          base: '溫潤木質、柔和麝香'
+        }
+      },
+      savon: {
+        id: 'savon',
+        number: '#04',
+        en: 'Savon',
+        zh: '澄淨皂香・剛洗好的棉被',
+        price: 'NT$ 1,280',
+        color: '#7da1b5',
+        bgTint: '#eef4f7',
+        bottleStops: ['#1b3342', '#355c73', '#234254', '#46728c', '#162936'], // 深霧藍玻璃
+        quote: '純粹、潔淨又讓人安心。你喜歡簡單俐落的生活節奏，就像剛沐浴完踩著陽光散步，總能帶給周圍的人清爽沒有壓力的好心情。',
+        notes: {
+          top: '清爽檸檬、佛手柑',
+          mid: '薰衣草、鈴蘭',
+          base: '白麝香、潔淨皂感'
+        }
+      },
+      fleur: {
+        id: 'fleur',
+        number: '#03',
+        en: 'Fleur',
+        zh: '花香・微風裡的橙花',
+        price: 'NT$ 1,320',
+        color: '#d47a42',
+        bgTint: '#f9f2ec',
+        bottleStops: ['#6e2b0d', '#b85a24', '#8f3f16', '#cf6e32', '#521e08'], // 溫潤焦糖暗橘玻璃
+        quote: '優雅中帶著一絲靈動與浪漫。你善於發現生活中的細微美好，這股輕盈柔美的花香能完美襯托出你的氣質與從容。',
+        notes: {
+          top: '甜橙花、檸檬葉',
+          mid: '茉莉、柔和玫瑰',
+          base: '琥珀、細膩麝香'
+        }
+      },
+      citron: {
+        id: 'citron',
+        number: '#02',
+        en: 'Citron',
+        zh: '柑橘・晨光裡的檸檬',
+        price: 'NT$ 1,280',
+        color: '#b8a84a',
+        bgTint: '#f6f5e6',
+        bottleStops: ['#3b3610', '#695f20', '#4d4616', '#82762a', '#2d290c'], // 橄欖金黃玻璃
+        quote: '充滿朝氣與明亮的感染力！你的直率與樂觀像一道灑進房間的晨光，鮮活的果香能隨時為你充電，開啟美好的一天。',
+        notes: {
+          top: '鮮榨檸檬、葡萄柚',
+          mid: '馬鞭草、青草氣息',
+          base: '雪松、微甜白麝香'
+        }
+      }
+    };
+
+    /* =========================================
+       2. 測驗題目設計
+       ========================================= */
+    const QUESTIONS = [
+      {
+        title: '此刻，你最想身處在哪種光影與氣候裡？',
+        hint: '閉上眼睛，感受那陣吹過肌膚的風',
+        options: [
+          { emoji: '🍂', title: '微涼的秋日黃昏', desc: '金黃色的夕陽與桂花微風', scores: { osmanthus: 3, fleur: 1 } },
+          { emoji: '🫧', title: '雨後的清晨窗邊', desc: '空氣澄澈乾淨、陽光微暖', scores: { savon: 3, citron: 1 } },
+          { emoji: '🌸', title: '暖春的花園午後', desc: '微風輕拂、花瓣緩緩飄落', scores: { fleur: 3, osmanthus: 1 } },
+          { emoji: '🍋', title: '盛夏的明亮早晨', desc: '露水閃爍、充滿清新活力', scores: { citron: 3, savon: 1 } }
+        ]
+      },
+      {
+        title: '出門時，你最想穿上哪種材質的衣物？',
+        hint: '觸感往往藏著我們最渴望的狀態',
+        options: [
+          { emoji: '🧶', title: '柔軟的羊絨針織', desc: '溫暖包裹、讓人想靠近', scores: { osmanthus: 3, savon: 1 } },
+          { emoji: '🤍', title: '剛熨好的白襯衫', desc: '清爽俐落、自帶潔淨感', scores: { savon: 3, citron: 1 } },
+          { emoji: '🎀', title: '輕盈的絲質洋裝', desc: '隨風搖曳、優雅而迷人', scores: { fleur: 3, osmanthus: 1 } },
+          { emoji: '🌿', title: '透氣的亞麻便服', desc: '自在隨性、毫無拘束感', scores: { citron: 3, savon: 1 } }
+        ]
+      },
+      {
+        title: '理想的週末午後，你會如何度過？',
+        hint: '選擇最能讓你放鬆充電的小事',
+        options: [
+          { emoji: '☕', title: '老宅咖啡廳看書', desc: '伴著木質調與熱拿鐵香氣', scores: { osmanthus: 2, savon: 1 } },
+          { emoji: '🛁', title: '在家泡澡保養', desc: '抹上 Lait corps、換上新床單', scores: { savon: 3, osmanthus: 1 } },
+          { emoji: '💐', title: '逛花市與展覽', desc: '沉浸在色彩與美感之中', scores: { fleur: 3, osmanthus: 1 } },
+          { emoji: '🚴', title: '河濱散步或野餐', desc: '大口呼吸新鮮的戶外空氣', scores: { citron: 3, fleur: 1 } }
+        ]
+      },
+      {
+        title: '希望這瓶香氣，帶給你的內在能量是？',
+        hint: '最後一題，為這瓶香水加上最後一滴靈魂',
+        options: [
+          { emoji: '✨', title: '被溫柔擁抱的安心', desc: '細膩回甘、令人眷戀', scores: { osmanthus: 3 } },
+          { emoji: '🕊️', title: '純粹輕盈的鬆弛感', desc: '不費力卻很討人喜歡', scores: { savon: 3 } },
+          { emoji: '🌷', title: '自信優雅的柔和光芒', desc: '舉手投足間散發魅力', scores: { fleur: 3 } },
+          { emoji: '☀️', title: '煥然一新的明朗活力', desc: '驅散疲憊、重啟好心情', scores: { citron: 3 } }
+        ]
+      }
+    ];
+
+    /* =========================================
+       3. 動態 SVG 藥劑瓶產生器 (致敬圖片中的琥珀瓶身)
+       ========================================= */
+    let bottleSvgCounter = 0;
+
+    function renderBottleSVG(numberText = '#07', nameText = 'Osmanthus', accentColor = '#c98a3e', bottleStops = ['#2c1209', '#5a2614', '#3c180c', '#6b3019', '#250f08']) {
+      bottleSvgCounter += 1;
+      const amberId = `amberGrad-${bottleSvgCounter}`;
+      const pumpId = `pumpGrad-${bottleSvgCounter}`;
+
+      return `
+        <svg viewBox="0 0 140 230" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-label="AUX PARADIS Bottle">
+          <defs>
+            <linearGradient id="${amberId}" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="${bottleStops[0]}"/>
+              <stop offset="28%" stop-color="${bottleStops[1]}"/>
+              <stop offset="50%" stop-color="${bottleStops[2]}"/>
+              <stop offset="82%" stop-color="${bottleStops[3]}"/>
+              <stop offset="100%" stop-color="${bottleStops[4]}"/>
+            </linearGradient>
+            <linearGradient id="${pumpId}" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#e5e3de"/>
+              <stop offset="50%" stop-color="#ffffff"/>
+              <stop offset="100%" stop-color="#d4d1cb"/>
+            </linearGradient>
+          </defs>
+          <!-- 壓頭泵浦 -->
+          <path d="M56 12 H76 V20 H56 Z" fill="url(#${pumpId})"/>
+          <path d="M24 14 Q42 8 60 12 V20 Q42 18 28 21 Z" fill="url(#${pumpId})"/>
+          <rect x="57" y="20" width="18" height="28" rx="2" fill="url(#${pumpId})"/>
+          <rect x="48" y="46" width="36" height="18" rx="4" fill="#e8e6e1" stroke="#cfccc5" stroke-width="1"/>
+          <!-- 琥珀色瓶身 -->
+          <rect x="28" y="64" width="76" height="156" rx="10" fill="url(#${amberId})"/>
+          <!-- 瓶身玻璃反光 -->
+          <rect x="36" y="70" width="5" height="142" rx="2.5" fill="#ffffff" opacity="0.16"/>
+          <rect x="92" y="70" width="3" height="142" rx="1.5" fill="#ffffff" opacity="0.1"/>
+          <!-- 經典白色標籤 -->
+          <rect x="38" y="88" width="56" height="114" rx="2" fill="#f7f5f0"/>
+          <text x="66" y="106" text-anchor="middle" font-family="Playfair Display, serif" font-size="6.2" letter-spacing="0.8" fill="#3a332c">AUX PARADIS</text>
+          <!-- 還原照片手繪感低頭小驢子插畫 -->
+          <g transform="translate(47, 111) scale(0.72)" fill="none" stroke="#2f2924" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <!-- 兩隻長耳朵 -->
+            <path d="M13 13 C11 6, 13 2, 15 2 C16 2, 17 7, 17 12"/>
+            <path d="M18 12 C19 6, 22 3, 24 4 C25 5, 23 10, 21 13"/>
+            <!-- 頭部（微微低頭） -->
+            <path d="M13 13 C10 17, 8 22, 9 27 C10 30, 14 31, 16 29 C18 27, 20 22, 21 18"/>
+            <!-- 鼻頭線與眼睛 -->
+            <path d="M9 26 C11 26, 13 26, 15 27"/>
+            <ellipse cx="14" cy="21" rx="0.9" ry="1.3" fill="#2f2924" stroke="none"/>
+            <!-- 脖子、鬃毛與背部 -->
+            <path d="M21 13 C26 11, 35 11, 41 14 C44 15.5, 45 19, 44 23"/>
+            <!-- 短鬃毛 -->
+            <path d="M24 11.5 L25 9.5 M27 11 L28 9 M30 11 L31 9 M33 11.2 L34 9.5" stroke-width="1"/>
+            <!-- 腹部與胸前 -->
+            <path d="M19 23 C24 24, 34 24, 41 22"/>
+            <!-- 四條腿 -->
+            <path d="M20 23 L19 34 M22.5 23.5 L22 34.5"/>
+            <path d="M27 23.5 L26 34 M29.5 23.5 L29.5 34.5"/>
+            <path d="M36 23 L35 34 M38.5 22.5 L38 34.5"/>
+            <path d="M41.5 22 L42.5 34 M44 21.5 L45 34"/>
+            <!-- 小尾巴 -->
+            <path d="M44 17 C47 20, 48 25, 47.5 31"/>
+            <path d="M47 30 C46.5 32, 48.5 32.5, 48 30.5" fill="#2f2924"/>
+          </g>
+          <text x="66" y="146" text-anchor="middle" font-family="Playfair Display, serif" font-style="italic" font-size="7.5" fill="#3a332c">Lait corps</text>
+          <line x1="48" y1="154" x2="84" y2="154" stroke="${accentColor}" stroke-width="1.2"/>
+          <text x="66" y="169" text-anchor="middle" font-family="Playfair Display, serif" font-weight="bold" font-size="8.5" fill="#2d2621">${numberText}</text>
+          <text x="66" y="180" text-anchor="middle" font-family="Playfair Display, serif" font-size="7.2" fill="#3a332c">${nameText}</text>
+          <text x="66" y="193" text-anchor="middle" font-family="Georgia, serif" font-size="4.8" fill="#6e6359">Contenu : 200ml</text>
+        </svg>
+      `;
+    }
+
+    /* =========================================
+       4. 遊戲狀態與畫面控制
+       ========================================= */
+    let currentIndex = 0;
+    let scores = { osmanthus: 0, savon: 0, fleur: 0, citron: 0 };
+    let finalScent = null;
+    let particleColor = '201, 138, 62'; // RGB
+
+    const screens = {
+      intro: document.getElementById('screen-intro'),
+      quiz: document.getElementById('screen-quiz'),
+      mixing: document.getElementById('screen-mixing'),
+      result: document.getElementById('screen-result')
+    };
+
+    const progressFill = document.getElementById('progress-fill');
+    const progressLabel = document.getElementById('progress-label');
+    const questionText = document.getElementById('question-text');
+    const optionsGrid = document.getElementById('options-grid');
+    const toast = document.getElementById('toast');
+
+    function showScreen(name) {
+      Object.values(screens).forEach(el => el.classList.remove('active'));
+      screens[name].classList.add('active');
+    }
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[currentIndex];
+      const total = QUESTIONS.length;
+      progressFill.style.width = `${((currentIndex + 1) / total) * 100}%`;
+      progressLabel.textContent = `${currentIndex + 1} / ${total}`;
+      questionText.textContent = q.title;
+      optionsGrid.innerHTML = '';
+
+      q.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'option-card';
+        btn.innerHTML = `
+          <span class="option-emoji">${opt.emoji}</span>
+          <span class="option-title">${opt.title}</span>
+          <span class="option-desc">${opt.desc}</span>
+        `;
+        btn.addEventListener('click', () => handleSelect(opt, btn));
+        optionsGrid.appendChild(btn);
+      });
+    }
+
+    function handleSelect(option, btnEl) {
+      // 防止重複點擊
+      const allBtns = optionsGrid.querySelectorAll('.option-card');
+      allBtns.forEach(b => (b.style.pointerEvents = 'none'));
+      btnEl.classList.add('selected');
+
+      // 累加分數
+      for (const [key, val] of Object.entries(option.scores)) {
+        if (scores[key] !== undefined) {
+          scores[key] += val;
+        }
+      }
+
+      setTimeout(() => {
+        if (currentIndex < QUESTIONS.length - 1) {
+          currentIndex++;
+          renderQuestion();
+        } else {
+          showMixingAndResult();
+        }
+      }, 360);
+    }
+
+    function renderScentDetail(scent, isMatched = false) {
+      finalScent = scent;
+      document.body.style.backgroundColor = scent.bgTint;
+      particleColor = hexToRgb(scent.color);
+
+      document.getElementById('result-badge').textContent = isMatched ? 'SIGNATURE SCENT' : 'SCENT COLLECTION';
+      document.getElementById('result-bottle-slot').innerHTML =
+        renderBottleSVG(scent.number, scent.en, scent.color, scent.bottleStops);
+      document.getElementById('result-name-en').textContent = `${scent.number} ${scent.en}`;
+      document.getElementById('result-name-zh').textContent = scent.zh;
+      document.getElementById('result-price').textContent = `${scent.price} / 200ml`;
+      document.getElementById('result-quote').textContent = scent.quote;
+      document.getElementById('note-top').textContent = scent.notes.top;
+      document.getElementById('note-mid').textContent = scent.notes.mid;
+      document.getElementById('note-base').textContent = scent.notes.base;
+
+      // 更新切換標籤高亮狀態
+      document.querySelectorAll('.scent-tab').forEach(tab => {
+        tab.classList.toggle('active', tab.dataset.scentId === scent.id);
+      });
+    }
+
+    function renderScentTabs() {
+      const tabsContainer = document.getElementById('scent-tabs');
+      if (!tabsContainer) return;
+      tabsContainer.innerHTML = '';
+      Object.values(SCENTS).forEach(scent => {
+        const btn = document.createElement('button');
+        btn.className = 'scent-tab';
+        btn.dataset.scentId = scent.id;
+        btn.textContent = `${scent.number} ${scent.en}`;
+        btn.addEventListener('click', () => renderScentDetail(scent, false));
+        tabsContainer.appendChild(btn);
+      });
+    }
+
+    function showMixingAndResult() {
+      showScreen('mixing');
+
+      // 計算最高分的香氛
+      let bestKey = 'osmanthus';
+      let maxScore = -1;
+      for (const [key, val] of Object.entries(scores)) {
+        if (val > maxScore) {
+          maxScore = val;
+          bestKey = key;
+        }
+      }
+
+      setTimeout(() => {
+        renderScentDetail(SCENTS[bestKey], true);
+        showScreen('result');
+      }, 1500);
+    }
+
+    function resetGame() {
+      currentIndex = 0;
+      scores = { osmanthus: 0, savon: 0, fleur: 0, citron: 0 };
+      document.body.style.backgroundColor = '#f8f5ef';
+      particleColor = '201, 138, 62';
+      renderQuestion();
+      showScreen('quiz');
+    }
+
+    function copyResult() {
+      if (!finalScent) return;
+      const text = `我在 AUX PARADIS 香氛測驗中找到的命定香氣是：「${finalScent.number} ${finalScent.en}（${finalScent.zh}）」！`;
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('已複製你的命定香氛結果 ✨');
+      } catch (e) {
+        showToast('無法自動複製，請手動分享');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function hexToRgb(hex) {
+      const clean = hex.replace('#', '');
+      const num = parseInt(clean, 16);
+      return `${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}`;
+    }
+
+    /* =========================================
+       5. 背景香氛分子粒子動畫 (原生 Canvas)
+       ========================================= */
+    const canvas = document.getElementById('scent-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function initParticles() {
+      particles = Array.from({ length: 24 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 18 + 6,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: -Math.random() * 0.35 - 0.1,
+        alpha: Math.random() * 0.18 + 0.05
+      }));
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.y < -p.r * 2) {
+          p.y = canvas.height + p.r * 2;
+          p.x = Math.random() * canvas.width;
+        }
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${particleColor}, ${p.alpha})`;
+        ctx.fill();
+      });
+      requestAnimationFrame(animateParticles);
+    }
+
+    /* =========================================
+       6. 初始化事件綁定
+       ========================================= */
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('load', () => {
+      document.getElementById('hero-bottle-slot').innerHTML = renderBottleSVG('#07', 'Osmanthus', '#c98a3e', SCENTS.osmanthus.bottleStops);
+      renderScentTabs();
+      resizeCanvas();
+      initParticles();
+      animateParticles();
+
+      document.getElementById('btn-start').addEventListener('click', () => {
+        renderQuestion();
+        showScreen('quiz');
+      });
+      document.getElementById('btn-browse-all').addEventListener('click', () => {
+        renderScentDetail(SCENTS.osmanthus, false);
+        showScreen('result');
+      });
+      document.getElementById('btn-restart').addEventListener('click', resetGame);
+      document.getElementById('btn-copy').addEventListener('click', copyResult);
+
+      // 聯絡表單彈窗與 Google 試算表串接預留
+      const contactModal = document.getElementById('contact-modal');
+      const inputScent = document.getElementById('input-scent');
+      const contactForm = document.getElementById('contact-form');
+      const btnSubmitLead = document.getElementById('btn-submit-lead');
+
+      document.getElementById('btn-interest').addEventListener('click', () => {
+        if (finalScent) {
+          inputScent.value = `${finalScent.number} ${finalScent.en}（${finalScent.price}）`;
+        }
+        contactModal.classList.add('show');
+      });
+
+      document.getElementById('btn-modal-close').addEventListener('click', () => {
+        contactModal.classList.remove('show');
+      });
+
+      contactModal.addEventListener('click', (e) => {
+        if (e.target === contactModal) contactModal.classList.remove('show');
+      });
+
+      contactForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const payload = {
+          timestamp: new Date().toLocaleString('zh-TW'),
+          scent: inputScent.value,
+          name: document.getElementById('input-name').value.trim(),
+          contact: document.getElementById('input-contact').value.trim()
+        };
+
+        btnSubmitLead.disabled = true;
+        btnSubmitLead.textContent = '送出中...';
+
+        try {
+          if (GOOGLE_SHEET_URL) {
+            // 使用 text/plain 搭配 no-cors 可避開 Google Apps Script 的 CORS 預檢錯誤
+            await fetch(GOOGLE_SHEET_URL, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(payload)
+            });
+          } else {
+            console.log('已收集聯絡資訊（尚未填入 GOOGLE_SHEET_URL）：', payload);
+          }
+          contactModal.classList.remove('show');
+          contactForm.reset();
+          showToast('已收到您的資訊，我們將盡快與您聯繫 ✨');
+        } catch (err) {
+          showToast('送出失敗，請稍後再試');
+        } finally {
+          btnSubmitLead.disabled = false;
+          btnSubmitLead.textContent = '送出聯絡資訊';
+        }
+      });
+    });
+  </script>
+</body>
+</html>
